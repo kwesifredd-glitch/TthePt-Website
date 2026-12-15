@@ -32,8 +32,7 @@ export default function Home() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative min-h-[95vh] pt-20 flex items-center bg-black overflow-hidden">
-          <HeroSlider />
-
+          <HeroSlider>
           <div className="container-custom relative z-10 py-12 md:py-24 pl-4 sm:pl-6 lg:pl-8 -ml-2 sm:-ml-4 lg:-ml-8 xl:-ml-12">
             <StaggerContainer className="max-w-3xl space-y-6 md:space-y-8">
               <StaggerItem direction="down">
@@ -69,7 +68,7 @@ export default function Home() {
               </StaggerItem>
             </StaggerContainer>
           </div>
-
+          </HeroSlider>
         </section>
 
         {/* T100 event */}

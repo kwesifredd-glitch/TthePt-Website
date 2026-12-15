@@ -1,75 +1,151 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Photos from @_tthept__ on Instagram
-const SLIDES = [
-    { src: "/instagram/heavy-work.jpg", alt: "Terrence training outdoors", position: "50% 30%" },
-    { src: "/instagram/community-5k.jpg", alt: "Group photo after a TthePT community 5K run", position: "50% 55%" },
-    { src: "/instagram/tough-10k.jpg", alt: "Terrence celebrating with his medal after a 10K", position: "50% 30%" },
+type Slide =
+    | { kind: "event"; key: string; href: string; ms: number }
+    | { kind: "photo"; key: string; src: string; alt: string; position: string; ms: number };
+
+const SLIDES: Slide[] = [
+    // T100 first, so it's the first thing visitors see
+    { kind: "event", key: "t100", href: "/events/t100", ms: 8000 },
+    // Photos from @_tthept__ on Instagram
+    { kind: "photo", key: "heavy-work", src: "/instagram/heavy-work.jpg", alt: "Terrence training outdoors", position: "50% 30%", ms: 6000 },
+    { kind: "photo", key: "community-5k", src: "/instagram/community-5k.jpg", alt: "Group photo after a TthePT community 5K run", position: "50% 55%", ms: 6000 },
+    { kind: "photo", key: "tough-10k", src: "/instagram/tough-10k.jpg", alt: "Terrence celebrating with his medal after a 10K", position: "50% 30%", ms: 6000 },
 ];
 
-const SLIDE_MS = 6000;
+const FADE_S = 1.2;
 
-// Full-bleed background slider: each image slowly zooms in while shown, then cross-fades to the next.
-export function HeroSlider() {
+// Full-bleed hero slider. Photo slides sit behind the main hero text (children) and slowly zoom in;
+// the event slide replaces it with the T100 banner and a ticket button.
+export function HeroSlider({ children }: { children: ReactNode }) {
     const [index, setIndex] = useState(0);
     const reduceMotion = useReducedMotion();
+    const slide = SLIDES[index];
+    const isEvent = slide.kind === "event";
 
     useEffect(() => {
-        const timer = setTimeout(() => setIndex(i => (i + 1) % SLIDES.length), SLIDE_MS);
+        const timer = setTimeout(() => setIndex(i => (i + 1) % SLIDES.length), slide.ms);
         return () => clearTimeout(timer);
-    }, [index]);
-
-    const slide = SLIDES[index];
+    }, [index, slide.ms]);
 
     return (
-        <div className="absolute inset-0 z-0 overflow-hidden">
+        <>
+            <div className="absolute inset-0 z-0 overflow-hidden">
+                <AnimatePresence initial={false}>
+                    <motion.div
+                        key={slide.key}
+                        className="absolute inset-0"
+                        initial={{ opacity: 0, scale: 1 }}
+                        animate={{ opacity: 1, scale: reduceMotion || isEvent ? 1 : 1.15 }}
+                        exit={{ opacity: 0 }}
+                        transition={{
+                            opacity: { duration: FADE_S, ease: "easeInOut" },
+                            scale: { duration: slide.ms / 1000 + FADE_S, ease: "linear" },
+                        }}
+                    >
+                        {slide.kind === "photo" ? (
+                            <>
+                                <Image
+                                    src={slide.src}
+                                    alt={slide.alt}
+                                    fill
+                                    sizes="100vw"
+                                    className="object-cover opacity-85"
+                                    style={{ objectPosition: slide.position }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30"></div>
+                            </>
+                        ) : (
+                            <div className="absolute inset-0 bg-black" />
+                        )}
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+
+            {/* T100 banner: the full artwork on wide screens, the logo and details on phones */}
             <AnimatePresence initial={false}>
-                <motion.div
-                    key={slide.src}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0, scale: 1 }}
-                    animate={{ opacity: 1, scale: reduceMotion ? 1 : 1.15 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                        opacity: { duration: 1.2, ease: "easeInOut" },
-                        scale: { duration: (SLIDE_MS + 1200) / 1000, ease: "linear" },
-                    }}
-                >
-                    <Image
-                        src={slide.src}
-                        alt={slide.alt}
-                        fill
-                        priority={index === 0}
-                        sizes="100vw"
-                        className="object-cover opacity-85"
-                        style={{ objectPosition: slide.position }}
-                    />
-                </motion.div>
+                {isEvent && (
+                    <motion.div
+                        key="t100-foreground"
+                        className="absolute inset-0 z-10 flex items-center justify-center pt-20 pb-16"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: FADE_S, ease: "easeInOut" }}
+                    >
+                        <div className="w-full max-w-[1500px] px-4 sm:px-6 flex flex-col items-center gap-8">
+                            <Link href={slide.href} className="hidden md:block w-full rounded-3xl overflow-hidden border border-[#FFC501]/30 shadow-[0_0_60px_rgba(255,197,1,0.15)]">
+                                <Image
+                                    src="/events/t100/banner.jpg"
+                                    alt="T100 by TthePT with Izzy. Consistency changes people. Sat 16 Jan, 11am to 12pm, The Box, Coventry, £15"
+                                    width={1920}
+                                    height={800}
+                                    priority
+                                    sizes="(min-width: 1500px) 1500px, 100vw"
+                                    className="w-full h-auto"
+                                />
+                            </Link>
+
+                            <Link href={slide.href} className="md:hidden flex flex-col items-center text-center gap-4">
+                                <Image
+                                    src="/events/t100/logo.jpg"
+                                    alt="T100 by TthePT with Izzy"
+                                    width={594}
+                                    height={900}
+                                    priority
+                                    className="w-44 h-auto"
+                                />
+                                <p className="text-3xl font-black uppercase leading-none text-white">
+                                    Consistency <br /><span className="text-[#FFC501]">changes people.</span>
+                                </p>
+                                <p className="text-gray-300 font-bold text-sm">Sat 16 Jan · 11am–12pm · The Box, Coventry · £15</p>
+                            </Link>
+
+                            <Link
+                                href={slide.href}
+                                className="inline-flex items-center h-14 md:h-16 px-8 md:px-10 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-widest text-sm md:text-base hover:bg-white transition-colors"
+                            >
+                                Buy tickets <ArrowRight className="ml-2 h-5 w-5" />
+                            </Link>
+                        </div>
+                    </motion.div>
+                )}
             </AnimatePresence>
 
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30"></div>
+            {/* Main hero text, hidden while the event slide shows */}
+            <motion.div
+                className={cn("relative z-10 w-full", isEvent && "pointer-events-none")}
+                animate={{ opacity: isEvent ? 0 : 1 }}
+                transition={{ duration: FADE_S, ease: "easeInOut" }}
+                aria-hidden={isEvent}
+                inert={isEvent}
+            >
+                {children}
+            </motion.div>
 
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
                 {SLIDES.map((s, i) => (
                     <button
-                        key={s.src}
+                        key={s.key}
                         type="button"
                         onClick={() => setIndex(i)}
-                        aria-label={`Show image ${i + 1} of ${SLIDES.length}`}
+                        aria-label={s.kind === "event" ? "Show the T100 event" : `Show image ${i} of ${SLIDES.length - 1}`}
                         aria-current={i === index}
                         className={cn(
                             "h-1.5 rounded-full transition-all duration-500 cursor-pointer",
-                            i === index ? "w-10 bg-primary" : "w-4 bg-white/40 hover:bg-white/70"
+                            i === index ? (s.kind === "event" ? "w-10 bg-[#FFC501]" : "w-10 bg-primary") : "w-4 bg-white/40 hover:bg-white/70"
                         )}
                     />
                 ))}
             </div>
-        </div>
+        </>
     );
 }
