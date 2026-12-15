@@ -17,7 +17,7 @@ export function AdminTickets() {
     const [orders, setOrders] = useState<TicketOrder[]>([]);
     const [showAll, setShowAll] = useState(false);
 
-    useEffect(() => {
+    const load = useCallback(() => {
         fetch("/api/admin/tickets", { cache: "no-store" })
             .then(r => r.json())
             .then(data => {
@@ -26,6 +26,15 @@ export function AdminTickets() {
             })
             .catch(() => {});
     }, []);
+
+    useEffect(() => { load(); }, [load]);
+
+    const removeOrder = async (order: TicketOrder) => {
+        const note = order.status === "paid" ? " Refund them in Stripe first if they paid." : "";
+        if (!confirm(`Remove ${order.name}'s order (${order.quantity} ticket${order.quantity === 1 ? "" : "s"})? This frees the tickets.${note}`)) return;
+        await fetch(`/api/admin/tickets?id=${encodeURIComponent(order.id)}`, { method: "DELETE" });
+        load();
+    };
 
     const visible = showAll ? orders : orders.filter(o => o.status === "paid");
 
@@ -66,7 +75,8 @@ export function AdminTickets() {
                                     <th className={`${label} py-2 pr-4`}>Tickets</th>
                                     <th className={`${label} py-2 pr-4`}>Ref</th>
                                     <th className={`${label} py-2 pr-4`}>Status</th>
-                                    <th className={`${label} py-2`}>Bought</th>
+                                    <th className={`${label} py-2 pr-4`}>Bought</th>
+                                    <th className="print:hidden"><span className="sr-only">Remove</span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -77,7 +87,12 @@ export function AdminTickets() {
                                         <td className="py-3 pr-4 font-black">{o.quantity}</td>
                                         <td className="py-3 pr-4 font-mono text-xs">{o.id.slice(3, 11).toUpperCase()}</td>
                                         <td className="py-3 pr-4 text-xs font-black uppercase">{o.status}</td>
-                                        <td className="py-3 text-slate-500 text-xs">{new Date(o.paidAt || o.createdAt).toLocaleString("en-GB")}</td>
+                                        <td className="py-3 pr-4 text-slate-500 text-xs">{new Date(o.paidAt || o.createdAt).toLocaleString("en-GB")}</td>
+                                        <td className="py-3 text-right print:hidden">
+                                            <Button variant="outline" size="sm" onClick={() => removeOrder(o)} aria-label={`Remove ${o.name}'s order`} className="rounded-xl text-red-600 border-red-200 hover:bg-red-50">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>

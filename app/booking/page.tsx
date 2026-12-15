@@ -27,9 +27,10 @@ import { cn } from "@/lib/utils";
 import { STRIPE_PAYMENT_LINKS, stripeCheckoutUrl } from "@/lib/payment-links";
 import { PACKAGES } from "@/lib/packages";
 import { EmbeddedPayment } from "@/components/booking/EmbeddedPayment";
+import { stripePublishableKey } from "@/lib/stripe-keys";
 
 const packages = PACKAGES;
-const embeddedPayments = Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+const embeddedPayments = Boolean(stripePublishableKey);
 
 type PaymentResult = "checking" | "paid" | "processing" | "failed";
 type BookingSummary = { date: string; time: string; package?: string };

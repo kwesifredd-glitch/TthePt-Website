@@ -1,15 +1,17 @@
 import Stripe from 'stripe';
 import { db, Booking } from '@/lib/store';
 import type { TrainingPackage } from '@/lib/packages';
+import { stripeSecretKey } from '@/lib/stripe-keys';
 
 // How long a booking keeps its slot while the client pays. Stripe needs at least 30 minutes.
 const HOLD_SECONDS = 31 * 60;
 
 let client: Stripe | null = null;
 
-// Null when STRIPE_SECRET_KEY isn't set, so the site falls back to Payment Links
+// Null when no usable STRIPE_SECRET_KEY is set (missing, or a test key on the live site),
+// so the site falls back to Payment Links
 export function getStripe(): Stripe | null {
-    const key = process.env.STRIPE_SECRET_KEY;
+    const key = stripeSecretKey();
     if (!key) return null;
     client ??= new Stripe(key);
     return client;

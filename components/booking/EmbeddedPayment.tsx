@@ -2,9 +2,9 @@
 
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
+import { stripePublishableKey } from "@/lib/stripe-keys";
 
-const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
 
 // Stripe's card form, shown inside the booking page's payment step
 export function EmbeddedPayment({ clientSecret }: { clientSecret: string }) {

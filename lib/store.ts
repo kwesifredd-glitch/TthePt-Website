@@ -322,6 +322,17 @@ export const db = {
         return data.ticketOrders[index];
     },
 
+    // Removes an order (a refund or a test purchase) and any payment recorded for its checkout
+    deleteTicketOrder: async (id: string): Promise<boolean> => {
+        const data = await readDB();
+        const order = data.ticketOrders.find(o => o.id === id);
+        if (!order) return false;
+        data.ticketOrders = data.ticketOrders.filter(o => o.id !== id);
+        if (order.sessionId) data.payments = data.payments.filter(p => p.referenceId !== order.sessionId);
+        await writeDB(data);
+        return true;
+    },
+
     // Members
     getMembers: async (): Promise<Member[]> => {
         return (await readDB()).members;

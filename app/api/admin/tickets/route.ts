@@ -20,3 +20,11 @@ export async function GET() {
     });
     return NextResponse.json({ events, orders });
 }
+
+// Remove an order from the list and the ticket count, e.g. after refunding it in Stripe
+export async function DELETE(request: Request) {
+    const id = new URL(request.url).searchParams.get('id') || '';
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return NextResponse.json({ error: 'Invalid order' }, { status: 400 });
+    const removed = await db.deleteTicketOrder(id);
+    return NextResponse.json({ success: removed }, { status: removed ? 200 : 404 });
+}
