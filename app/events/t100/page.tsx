@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Calendar, Clock, MapPin, Ticket, Users, Flame, Timer, Repeat, Droplets } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
 import { TicketBox } from "@/components/events/TicketBox";
+import { T100Banner } from "@/components/events/T100Banner";
 import { T100 } from "@/lib/events";
 
 export const metadata: Metadata = {
@@ -38,22 +37,10 @@ export default function T100Page() {
             <Navbar />
 
             <main className="flex-1">
-                {/* Hero: the full banner on wider screens, the logo and headline on phones */}
-                <section className="relative pt-24 md:pt-28 bg-black">
-                    <div className="hidden md:block relative w-full aspect-[1920/800]">
-                        <Image src="/events/t100/banner.jpg" alt="T100 by TthePT with Izzy. Consistency changes people. Sat 16 Jan, 11am to 12pm, The Box, Coventry, £15." fill priority sizes="100vw" className="object-cover" />
-                    </div>
-                    <div className="md:hidden container-custom pt-8 pb-4 text-center">
-                        <Image src="/events/t100/logo.jpg" alt="T100 by TthePT with Izzy" width={600} height={908} priority className="w-48 h-auto mx-auto mb-8" />
-                        <h1 className="text-4xl font-black uppercase tracking-tighter leading-none mb-4">
-                            Consistency <span className="block text-[#FFC501]">changes people.</span>
-                        </h1>
-                        <p className="text-gray-300 font-bold">Sat 16 Jan · 11am to 12pm · The Box, Coventry · £{T100.price}</p>
-                    </div>
-                    <div className="container-custom flex justify-center py-8">
-                        <Button asChild className="h-16 px-12 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-[0.2em] text-base hover:bg-white transition-colors">
-                            <Link href="#tickets"><Ticket className="mr-2 h-5 w-5" />Buy tickets</Link>
-                        </Button>
+                {/* Hero: the same T100 banner as the homepage */}
+                <section className="relative min-h-[85vh] md:min-h-[90vh] flex">
+                    <div className="absolute inset-0">
+                        <T100Banner heading="h1" ctaHref="#tickets" />
                     </div>
                 </section>
 
