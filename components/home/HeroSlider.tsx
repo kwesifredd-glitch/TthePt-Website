@@ -11,9 +11,11 @@ type Slide =
     | { kind: "event"; key: string; href: string; ms: number }
     | { kind: "photo"; key: string; src: string; alt: string; position: string; ms: number };
 
+const EVENT_HREF = "/events/t100";
+
 const SLIDES: Slide[] = [
     // T100 first, so it's the first thing visitors see
-    { kind: "event", key: "t100", href: "/events/t100", ms: 8000 },
+    { kind: "event", key: "t100", href: EVENT_HREF, ms: 8000 },
     // Photos from @_tthept__ on Instagram
     { kind: "photo", key: "heavy-work", src: "/instagram/heavy-work.jpg", alt: "Terrence training outdoors", position: "50% 30%", ms: 6000 },
     { kind: "photo", key: "community-5k", src: "/instagram/community-5k.jpg", alt: "Group photo after a TthePT community 5K run", position: "50% 55%", ms: 6000 },
@@ -21,6 +23,8 @@ const SLIDES: Slide[] = [
 ];
 
 const FADE_S = 1.2;
+// Foreground swap between the hero text and the T100 banner: out first, then in
+const SWAP_S = 0.5;
 
 // Full-bleed hero slider. Photo slides sit behind the main hero text (children) and slowly zoom in;
 // the event slide replaces it with the T100 banner and a ticket button.
@@ -70,19 +74,19 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                 </AnimatePresence>
             </div>
 
-            {/* T100 banner: the full artwork on wide screens, the logo and details on phones */}
-            <AnimatePresence initial={false}>
-                {isEvent && (
-                    <motion.div
-                        key="t100-foreground"
-                        className="absolute inset-0 z-10 flex items-center justify-center pt-20 pb-16"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: FADE_S, ease: "easeInOut" }}
-                    >
+            {/* T100 banner: the full artwork on wide screens, the logo and details on phones.
+                Always mounted so the artwork is loaded before its slide comes round, and it only
+                fades in once the main hero text has faded out (and vice versa), so they never overlap. */}
+            <motion.div
+                className={cn("absolute inset-0 z-10 flex items-center justify-center pt-20 pb-16", !isEvent && "pointer-events-none")}
+                initial={false}
+                animate={{ opacity: isEvent ? 1 : 0 }}
+                transition={{ duration: SWAP_S, delay: isEvent ? SWAP_S : 0, ease: "easeInOut" }}
+                aria-hidden={!isEvent}
+                inert={!isEvent}
+            >
                         <div className="w-full max-w-[1500px] px-4 sm:px-6 flex flex-col items-center gap-8">
-                            <Link href={slide.href} className="hidden md:block w-full rounded-3xl overflow-hidden border border-[#FFC501]/30 shadow-[0_0_60px_rgba(255,197,1,0.15)]">
+                            <Link href={EVENT_HREF} className="hidden md:block w-full rounded-3xl overflow-hidden border border-[#FFC501]/30 shadow-[0_0_60px_rgba(255,197,1,0.15)]">
                                 <Image
                                     src="/events/t100/banner.jpg"
                                     alt="T100 by TthePT with Izzy. Consistency changes people. Sat 16 Jan, 11am to 12pm, The Box, Coventry, £15"
@@ -94,7 +98,7 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                                 />
                             </Link>
 
-                            <Link href={slide.href} className="md:hidden flex flex-col items-center text-center gap-4">
+                            <Link href={EVENT_HREF} className="md:hidden flex flex-col items-center text-center gap-4">
                                 <Image
                                     src="/events/t100/logo.jpg"
                                     alt="T100 by TthePT with Izzy"
@@ -110,21 +114,20 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                             </Link>
 
                             <Link
-                                href={slide.href}
+                                href={EVENT_HREF}
                                 className="inline-flex items-center h-14 md:h-16 px-8 md:px-10 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-widest text-sm md:text-base hover:bg-white transition-colors"
                             >
                                 Buy tickets <ArrowRight className="ml-2 h-5 w-5" />
                             </Link>
                         </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            </motion.div>
 
             {/* Main hero text, hidden while the event slide shows */}
             <motion.div
                 className={cn("relative z-10 w-full", isEvent && "pointer-events-none")}
+                initial={false}
                 animate={{ opacity: isEvent ? 0 : 1 }}
-                transition={{ duration: FADE_S, ease: "easeInOut" }}
+                transition={{ duration: SWAP_S, delay: isEvent ? 0 : SWAP_S, ease: "easeInOut" }}
                 aria-hidden={isEvent}
                 inert={isEvent}
             >
