@@ -74,45 +74,56 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                 </AnimatePresence>
             </div>
 
-            {/* T100 banner: the full artwork on wide screens, the logo and details on phones.
-                Always mounted so the artwork is loaded before its slide comes round, and it only
+            {/* T100 slide: the class photo with the logo and event details as live text.
+                Always mounted so the photo is loaded before its slide comes round, and it only
                 fades in once the main hero text has faded out (and vice versa), so they never overlap. */}
             <motion.div
-                className={cn("absolute inset-0 z-10 flex items-center justify-center pt-20 pb-16", !isEvent && "pointer-events-none")}
+                className={cn("absolute inset-0 z-10", !isEvent && "pointer-events-none")}
                 initial={false}
                 animate={{ opacity: isEvent ? 1 : 0 }}
                 transition={{ duration: SWAP_S, delay: isEvent ? SWAP_S : 0, ease: "easeInOut" }}
                 aria-hidden={!isEvent}
                 inert={!isEvent}
             >
-                        <div className="w-full max-w-[1500px] px-4 sm:px-6 flex flex-col items-center gap-8">
-                            <Link href={EVENT_HREF} className="hidden md:block w-full rounded-3xl overflow-hidden border border-[#FFC501]/30 shadow-[0_0_60px_rgba(255,197,1,0.15)]">
-                                <Image
-                                    src="/events/t100/banner.jpg"
-                                    alt="T100 by TthePT with Izzy. Consistency changes people. Sat 16 Jan, 11am to 12pm, The Box, Coventry, £15"
-                                    width={1920}
-                                    height={800}
-                                    priority
-                                    sizes="(min-width: 1500px) 1500px, 100vw"
-                                    className="w-full h-auto"
-                                />
-                            </Link>
+                <div className="absolute inset-0 bg-black">
+                    <Image
+                        src="/events/t100/hero-bg.jpg"
+                        alt=""
+                        fill
+                        priority
+                        sizes="100vw"
+                        className="object-cover"
+                        style={{ objectPosition: "right center" }}
+                    />
+                    {/* Keep the text readable where it sits over the photo */}
+                    <div className="absolute inset-0 bg-black/70 md:bg-transparent md:bg-gradient-to-r md:from-black md:via-black/85 md:via-45% md:to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40"></div>
+                </div>
 
-                            <Link href={EVENT_HREF} className="md:hidden flex flex-col items-center text-center gap-4">
-                                <Image
-                                    src="/events/t100/logo.jpg"
-                                    alt="T100 by TthePT with Izzy"
-                                    width={594}
-                                    height={900}
-                                    priority
-                                    className="w-44 h-auto"
-                                />
-                                <p className="text-3xl font-black uppercase leading-none text-white">
-                                    Consistency <br /><span className="text-[#FFC501]">changes people.</span>
-                                </p>
-                                <p className="text-gray-300 font-bold text-sm">Sat 16 Jan · 11am–12pm · The Box, Coventry · £15</p>
-                            </Link>
+                <div className="relative h-full container-custom flex items-center pt-20 pb-16">
+                    <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10 lg:gap-14 text-center md:text-left w-full">
+                        <Link href={EVENT_HREF} className="shrink-0" aria-label="T100 by TthePT with Izzy">
+                            <Image
+                                src="/events/t100/logo.jpg"
+                                alt="T100 by TthePT with Izzy"
+                                width={594}
+                                height={900}
+                                priority
+                                className="w-32 sm:w-40 md:w-52 lg:w-64 h-auto"
+                            />
+                        </Link>
 
+                        <div className="space-y-5 md:space-y-7">
+                            <h2 className="font-black uppercase tracking-tight leading-[0.95] text-4xl sm:text-5xl lg:text-7xl">
+                                <span className="text-white">Consistency</span>
+                                <br />
+                                <span className="text-[#FFC501]">changes people.</span>
+                            </h2>
+                            <p className="font-bold uppercase text-gray-200 text-base sm:text-xl lg:text-2xl leading-snug">
+                                Sat 16 Jan <span className="text-[#FFC501]" aria-hidden="true">•</span> 11am–12pm
+                                <br />
+                                The Box, Coventry <span className="text-[#FFC501]" aria-hidden="true">•</span> £15
+                            </p>
                             <Link
                                 href={EVENT_HREF}
                                 className="inline-flex items-center h-14 md:h-16 px-8 md:px-10 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-widest text-sm md:text-base hover:bg-white transition-colors"
@@ -120,6 +131,8 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                                 Buy tickets <ArrowRight className="ml-2 h-5 w-5" />
                             </Link>
                         </div>
+                    </div>
+                </div>
             </motion.div>
 
             {/* Main hero text, hidden while the event slide shows */}
