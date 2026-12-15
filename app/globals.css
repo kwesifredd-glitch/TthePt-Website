@@ -95,3 +95,16 @@ body {
     animation: ticker 60s linear infinite;
   }
 }
+/* Printing (members save their meal plans as PDF): dark-on-light, no site chrome */
+@media print {
+  nav, footer, [aria-hidden="true"] { display: none !important; }
+  *, *::before, *::after {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  section { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+  .glass-card { border: 1px solid #ccc !important; break-inside: avoid; }
+}

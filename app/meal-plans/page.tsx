@@ -21,7 +21,6 @@ import {
     AlertCircle,
     X,
     Mail,
-    User,
     ChevronRight,
     KeyRound
 } from "lucide-react";
@@ -37,15 +36,7 @@ const mealProtocols = [
         macros: { protein: "40%", carbs: "30%", fats: "30%" },
         features: ["Metabolic Fire", "Lean Tissue Density", "Digestive Efficiency"],
         kcal: "2,000",
-        highlight: false,
-        meals: [
-            "Scrambled eggs with veggies, 1 cup cooked rice, 1 apple",
-            "Grilled salmon (150g), Mixed greens",
-            "Chicken thighs (200g), Roasted sweet potato (1 cup), Broccoli",
-            "Beef mince with rice (100g beef, 1/2 cup rice), Carrots",
-            "Baked cod (150g), 1 cup potato mash, Green beans",
-            "1 cup almond milk, Handful of berries"
-        ]
+        highlight: false
     },
     {
         id: "protocol-2",
@@ -55,15 +46,7 @@ const mealProtocols = [
         macros: { protein: "35%", carbs: "45%", fats: "20%" },
         features: ["Anabolic Window", "Glycogen Satiation", "Recovery Speed"],
         kcal: "2,800",
-        highlight: true,
-        meals: [
-            "Omelet with 3 eggs, spinach, tomatoes, onions, 1 cup cooked rice, 1 pear",
-            "Salmon (120g), Steamed asparagus and carrots",
-            "Chicken breast (200g), 1 cup mashed sweet potato, Mixed veggies",
-            "Beef mince (100g) with diced veggies, 1 small potato",
-            "Grilled white fish (150g), Brown rice (1 cup), Broccoli",
-            "1 cup almond milk, 1 handful of berries"
-        ]
+        highlight: true
     },
     {
         id: "protocol-3",
@@ -73,15 +56,7 @@ const mealProtocols = [
         macros: { protein: "40%", carbs: "40%", fats: "20%" },
         features: ["Sustained Energy", "Electrolyte Mastery", "Micronutrient Density"],
         kcal: "2,400",
-        highlight: false,
-        meals: [
-            "Omelet (3 eggs + veggies), 1 cup rice, 1 orange",
-            "Chicken breast (150g), Sweet potato (1 cup), Mixed veggies",
-            "Lean beef (150-200g), Roasted vegetables, 1 cup rice",
-            "Tuna or sardines (1 can), 1 baked potato",
-            "Grilled lamb (150g), Sweet potato mash (1 cup), Steamed spinach",
-            "1 cup almond milk, 1 apple"
-        ]
+        highlight: false
     },
     {
         id: "protocol-4",
@@ -91,15 +66,7 @@ const mealProtocols = [
         macros: { protein: "45%", carbs: "35%", fats: "20%" },
         features: ["Extreme Protein", "Volume Loading", "Peak Performance"],
         kcal: "3,200",
-        highlight: false,
-        meals: [
-            "Scrambled eggs (3 whole + 3 whites), 1 cup roasted sweet potato, 1 apple, 1 glass almond milk",
-            "Chicken breast (150g), 1/2 cup jasmine rice, Steamed broccoli",
-            "Lean beef stir-fry with mixed veggies, 1 cup brown rice",
-            "Tuna (1 can), 1 medium baked potato, 1 orange",
-            "Grilled lamb (150-200g), Roasted sweet potato (1 cup), Steamed green beans",
-            "White fish (cod or tilapia, 120g), Mixed vegetables, 1 glass almond milk"
-        ]
+        highlight: false
     }
 ];
 
@@ -112,15 +79,7 @@ const advancedProtocols = [
         macros: { protein: "45%", carbs: "30%", fats: "25%" },
         features: ["Metabolic Fire", "Lean Tissue Density", "Digestive Efficiency"],
         kcal: "2,200",
-        highlight: false,
-        meals: [
-            "Scrambled eggs (3 eggs) with spinach, 1 cup rice, 1 pear",
-            "Tuna (1 can), 1 medium potato, Mixed vegetables",
-            "Chicken breast (200g), Brown rice (1 cup), Broccoli",
-            "Beef stir-fry (150g), Steamed veg",
-            "Grilled fish (150g), Sweet potato (1 cup), Asparagus",
-            "1 cup almond milk, Small fruit salad"
-        ]
+        highlight: false
     },
     {
         id: "adv-2",
@@ -130,15 +89,7 @@ const advancedProtocols = [
         macros: { protein: "40%", carbs: "40%", fats: "20%" },
         features: ["Anabolic Window", "Glycogen Satiation", "Recovery Speed"],
         kcal: "2,600",
-        highlight: true,
-        meals: [
-            "Smoothie: almond milk + frozen berries + almond butter + 1 scoop protein (optional), 2 boiled eggs",
-            "Grilled chicken breast (150g), Brown rice (1 cup), Broccoli",
-            "Beef strips with onions & peppers, Roasted potato (1 medium)",
-            "Salmon (120g), Mixed veggies",
-            "Lamb steak (200g), Sweet potato fries (1 cup), Green salad",
-            "Almond milk (1 cup), Handful of fruit"
-        ]
+        highlight: true
     },
     {
         id: "adv-3",
@@ -148,15 +99,7 @@ const advancedProtocols = [
         macros: { protein: "35%", carbs: "45%", fats: "20%" },
         features: ["Cognitive Fuel", "Sustained Power", "Peak Performance"],
         kcal: "3,000",
-        highlight: false,
-        meals: [
-            "1 cup almond milk smoothie (protein, berries, nut butter), 2 boiled eggs, 1 small baked sweet potato",
-            "Chicken breast (150g), 1 cup cooked rice, Steamed spinach",
-            "Grilled lamb (150g), Roasted potato (1 medium), Salad",
-            "Tuna salad with olive oil, tomato, cucumber, 1 orange",
-            "Beef steak (200g), Steamed veggies, 1 cup rice",
-            "Almond milk (1 cup), Mixed fruit bowl (no banana)"
-        ]
+        highlight: false
     }
 ];
 
@@ -221,38 +164,48 @@ const ALL_PROTOCOL_IDS = [
     "adv-3"
 ];
 
+type MemberInfo = { name: string; email: string };
+
 export default function MealPlansPage() {
-    const [isClientSignedUp, setIsClientSignedUp] = useState(false);
-    const [clientInfo, setClientInfo] = useState<{ name?: string; email?: string } | null>(null);
+    const [member, setMember] = useState<MemberInfo | null>(null);
+    const [meals, setMeals] = useState<Record<string, string[]> | null>(null);
     const [unlocked, setUnlocked] = useState<string[]>([]);
     const [isClearanceModalOpen, setIsClearanceModalOpen] = useState(false);
-    const [modalTab, setModalTab] = useState<"verify" | "signup">("verify");
-    const [verifyEmail, setVerifyEmail] = useState("");
-    const [signupName, setSignupName] = useState("");
-    const [signupEmail, setSignupEmail] = useState("");
-    const [signupGoal, setSignupGoal] = useState("");
+    const [loginEmail, setLoginEmail] = useState("");
+    const [loginCode, setLoginCode] = useState("");
     const [statusMessage, setStatusMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const isClientSignedUp = member !== null && meals !== null;
+    const clientInfo = member;
+
+    // The meal lists only come from the server, and only for a signed-in member
+    const loadMeals = async () => {
+        const res = await fetch("/api/members/meal-plans", { cache: "no-store" });
+        if (!res.ok) return false;
+        const data = await res.json();
+        setMeals(data.meals);
+        setUnlocked(ALL_PROTOCOL_IDS);
+        return true;
+    };
 
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            const signedUp = localStorage.getItem("tthept_client_signed_up") === "true";
-            const email = localStorage.getItem("tthept_client_email") || undefined;
-            const name = localStorage.getItem("tthept_client_name") || undefined;
-            if (signedUp) {
-                setIsClientSignedUp(true);
-                setClientInfo({ name, email });
-                setUnlocked(ALL_PROTOCOL_IDS);
-            } else {
-                setIsClientSignedUp(false);
-                setUnlocked([]);
-            }
-        }
+        fetch("/api/members", { cache: "no-store" })
+            .then(async res => {
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.member && await loadMeals()) setMember(data.member);
+            })
+            .catch(() => {});
     }, []);
+
+    const openSignIn = () => {
+        setStatusMessage(null);
+        setIsClearanceModalOpen(true);
+    };
 
     const toggleUnlock = (id: string) => {
         if (!isClientSignedUp) {
-            setIsClearanceModalOpen(true);
+            openSignIn();
             return;
         }
         setUnlocked(prev =>
@@ -260,91 +213,36 @@ export default function MealPlansPage() {
         );
     };
 
-    const handleLockOut = () => {
-        if (typeof window !== "undefined") {
-            localStorage.removeItem("tthept_client_signed_up");
-            localStorage.removeItem("tthept_client_email");
-            localStorage.removeItem("tthept_client_name");
-        }
-        setIsClientSignedUp(false);
-        setClientInfo(null);
+    const handleLockOut = async () => {
+        await fetch("/api/members", { method: "DELETE" }).catch(() => {});
+        setMember(null);
+        setMeals(null);
         setUnlocked([]);
-        setStatusMessage({ text: "Clearance revoked. Protocols locked.", type: "error" });
     };
 
-    const handleVerifySubmit = async (e: React.FormEvent) => {
+    const handleSignIn = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!verifyEmail) return;
         setIsSubmitting(true);
         setStatusMessage(null);
 
         try {
-            const res = await fetch("/api/client/verify", {
+            const res = await fetch("/api/members", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: verifyEmail })
+                body: JSON.stringify({ email: loginEmail, code: loginCode })
             });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
 
-            if (res.ok && data.success) {
-                if (typeof window !== "undefined") {
-                    localStorage.setItem("tthept_client_signed_up", "true");
-                    localStorage.setItem("tthept_client_email", data.client.email);
-                    localStorage.setItem("tthept_client_name", data.client.name);
-                }
-                setIsClientSignedUp(true);
-                setClientInfo({ name: data.client.name, email: data.client.email });
-                setUnlocked(ALL_PROTOCOL_IDS);
-                setStatusMessage({ text: data.message || "Clearance granted! Protocols live.", type: "success" });
+            if (res.ok && await loadMeals()) {
+                setMember(data.member);
+                setLoginCode("");
+                setStatusMessage({ text: "You're signed in. Your meal plans are unlocked.", type: "success" });
                 setTimeout(() => {
                     setIsClearanceModalOpen(false);
                     setStatusMessage(null);
                 }, 1200);
             } else {
-                setStatusMessage({ text: data.message || "No client profile found for that email.", type: "error" });
-            }
-        } catch {
-            setStatusMessage({ text: "Connection error. Please try again.", type: "error" });
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const handleSignupSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!signupEmail) return;
-        setIsSubmitting(true);
-        setStatusMessage(null);
-
-        try {
-            const res = await fetch("/api/client/verify", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: signupEmail,
-                    name: signupName,
-                    objective: signupGoal,
-                    quickSignup: true
-                })
-            });
-            const data = await res.json();
-
-            if (res.ok && data.success) {
-                if (typeof window !== "undefined") {
-                    localStorage.setItem("tthept_client_signed_up", "true");
-                    localStorage.setItem("tthept_client_email", data.client.email);
-                    localStorage.setItem("tthept_client_name", data.client.name);
-                }
-                setIsClientSignedUp(true);
-                setClientInfo({ name: data.client.name, email: data.client.email });
-                setUnlocked(ALL_PROTOCOL_IDS);
-                setStatusMessage({ text: "Registration verified! Mission Parameters & Recon unlocked.", type: "success" });
-                setTimeout(() => {
-                    setIsClearanceModalOpen(false);
-                    setStatusMessage(null);
-                }, 1200);
-            } else {
-                setStatusMessage({ text: data.message || "Registration failed. Try again.", type: "error" });
+                setStatusMessage({ text: data.error || "Sign in failed. Please try again.", type: "error" });
             }
         } catch {
             setStatusMessage({ text: "Connection error. Please try again.", type: "error" });
@@ -478,14 +376,14 @@ export default function MealPlansPage() {
                                             "text-[10px] font-black uppercase tracking-[0.3em]",
                                             isClientSignedUp ? "text-emerald-400" : "text-red-400"
                                         )}>
-                                            {isClientSignedUp ? "LEVEL 1 CLEARANCE: ACTIVE" : "SECURITY CLEARANCE REQUIRED"}
+                                            {isClientSignedUp ? "MEMBER ACCESS: ACTIVE" : "MEMBERS ONLY"}
                                         </span>
                                         <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />
                                     </div>
                                     <p className="text-xs sm:text-sm font-bold text-gray-300 italic">
                                         {isClientSignedUp
-                                            ? `Authenticated Trainee: ${clientInfo?.name || clientInfo?.email || 'Active Client'}. Mission Parameters & Advance Recon blueprints are fully unlocked.`
-                                            : "Mission Parameters & Advance Recon are locked. Complete an intake booking or verify your client email to unlock proprietary dietary blueprints."
+                                            ? `Signed in as ${clientInfo?.name || clientInfo?.email}. All meal plans are unlocked.`
+                                            : "The meal plans are for paying clients. Sign in with the access code your coach gave you, or book a session to get one."
                                         }
                                     </p>
                                 </div>
@@ -493,14 +391,23 @@ export default function MealPlansPage() {
 
                             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
                                 {isClientSignedUp ? (
-                                    <Button
-                                        onClick={handleLockOut}
-                                        variant="outline"
-                                        size="sm"
-                                        className="rounded-full border-white/20 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-white hover:border-white w-full sm:w-auto cursor-pointer"
-                                    >
-                                        Lock Clearance
-                                    </Button>
+                                    <>
+                                        <Button
+                                            onClick={() => window.print()}
+                                            size="sm"
+                                            className="rounded-full px-6 py-5 text-xs font-black uppercase tracking-widest bg-primary hover:bg-orange-600 text-white w-full sm:w-auto cursor-pointer"
+                                        >
+                                            Print or save as PDF
+                                        </Button>
+                                        <Button
+                                            onClick={handleLockOut}
+                                            variant="outline"
+                                            size="sm"
+                                            className="rounded-full border-white/20 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-white hover:border-white w-full sm:w-auto cursor-pointer"
+                                        >
+                                            Sign out
+                                        </Button>
+                                    </>
                                 ) : (
                                     <>
                                         <Button
@@ -508,18 +415,15 @@ export default function MealPlansPage() {
                                             size="sm"
                                             className="rounded-full px-6 py-5 text-xs font-black uppercase tracking-widest bg-primary hover:bg-orange-600 text-white shadow-lg w-full sm:w-auto cursor-pointer"
                                         >
-                                            <Link href="/booking">Sign Up & Unlock</Link>
+                                            <Link href="/booking">Book a session</Link>
                                         </Button>
                                         <Button
-                                            onClick={() => {
-                                                setModalTab("verify");
-                                                setIsClearanceModalOpen(true);
-                                            }}
+                                            onClick={openSignIn}
                                             variant="outline"
                                             size="sm"
                                             className="rounded-full px-6 py-5 text-xs font-black uppercase tracking-widest border-white/20 text-white hover:bg-white/10 w-full sm:w-auto cursor-pointer"
                                         >
-                                            Verify Client Email
+                                            Member sign in
                                         </Button>
                                     </>
                                 )}
@@ -541,7 +445,7 @@ export default function MealPlansPage() {
                                 ) : (
                                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
                                         <Lock className="h-3 w-3" />
-                                        Restricted Access // Client Sign Up Required
+                                        Members only
                                     </span>
                                 )}
                             </div>
@@ -587,17 +491,14 @@ export default function MealPlansPage() {
                                                         CLASSIFIED PROTOCOL
                                                     </span>
                                                     <p className="text-xs font-bold text-gray-400 italic max-w-[210px] mb-4 leading-relaxed">
-                                                        Meal deployment sequences locked. Sign up to unlock full operational protocol.
+                                                        The full meal plan is for paying clients. Sign in with your access code to see it.
                                                     </p>
                                                     <button
                                                         type="button"
-                                                        onClick={() => {
-                                                            setModalTab("verify");
-                                                            setIsClearanceModalOpen(true);
-                                                        }}
+                                                        onClick={openSignIn}
                                                         className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline flex items-center gap-1 cursor-pointer"
                                                     >
-                                                        <span>Verify Registered Email</span>
+                                                        <span>Have a code? Sign in</span>
                                                         <ChevronRight className="h-3 w-3" />
                                                     </button>
                                                 </div>
@@ -618,13 +519,10 @@ export default function MealPlansPage() {
                                                 </div>
 
                                                 <Button
-                                                    onClick={() => {
-                                                        setModalTab("signup");
-                                                        setIsClearanceModalOpen(true);
-                                                    }}
+                                                    onClick={openSignIn}
                                                     className="w-full h-14 rounded-2xl font-black uppercase tracking-[0.2em] italic transition-all bg-white/10 hover:bg-primary text-white border border-white/10 hover:border-primary flex items-center justify-center gap-2 cursor-pointer shadow-lg group/btn"
                                                 >
-                                                    <span>SIGN UP TO UNLOCK</span>
+                                                    <span>MEMBER SIGN IN</span>
                                                     <Lock className="h-4 w-4 text-primary group-hover/btn:text-white transition-colors" />
                                                 </Button>
                                             </div>
@@ -638,9 +536,9 @@ export default function MealPlansPage() {
                                                                 <CheckCircle2 className="h-3 w-3" />
                                                                 Clearance Active
                                                             </span>
-                                                            <span className="text-[10px] font-mono text-gray-500">{protocol.meals.length} Deployments</span>
+                                                            <span className="text-[10px] font-mono text-gray-500">{(meals?.[protocol.id] ?? []).length} Meals</span>
                                                         </div>
-                                                        {protocol.meals.map((meal, idx) => (
+                                                        {(meals?.[protocol.id] ?? []).map((meal, idx) => (
                                                             <div key={idx} className="bg-white/5 p-3 rounded-xl border border-white/5 group/meal hover:border-primary/30 transition-colors">
                                                                 <p className="text-[10px] font-black text-primary uppercase mb-1">Meal {idx + 1}</p>
                                                                 <p className="text-[11px] font-bold text-white italic leading-tight">{meal}</p>
@@ -724,7 +622,7 @@ export default function MealPlansPage() {
                                 ) : (
                                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-full flex items-center gap-1.5">
                                         <Lock className="h-3 w-3" />
-                                        Advanced Recon // Client Sign Up Required
+                                        Members only
                                     </span>
                                 )}
                             </div>
@@ -770,17 +668,14 @@ export default function MealPlansPage() {
                                                         ADVANCED RECON // LOCKED
                                                     </span>
                                                     <p className="text-xs font-bold text-gray-400 italic max-w-[210px] mb-4 leading-relaxed">
-                                                        High-performance recon fueling formulas require active client signup.
+                                                        The full meal plan is for paying clients. Sign in with your access code to see it.
                                                     </p>
                                                     <button
                                                         type="button"
-                                                        onClick={() => {
-                                                            setModalTab("verify");
-                                                            setIsClearanceModalOpen(true);
-                                                        }}
+                                                        onClick={openSignIn}
                                                         className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline flex items-center gap-1 cursor-pointer"
                                                     >
-                                                        <span>Verify Registered Email</span>
+                                                        <span>Have a code? Sign in</span>
                                                         <ChevronRight className="h-3 w-3" />
                                                     </button>
                                                 </div>
@@ -801,13 +696,10 @@ export default function MealPlansPage() {
                                                 </div>
 
                                                 <Button
-                                                    onClick={() => {
-                                                        setModalTab("signup");
-                                                        setIsClearanceModalOpen(true);
-                                                    }}
+                                                    onClick={openSignIn}
                                                     className="w-full h-14 rounded-2xl font-black uppercase tracking-[0.2em] italic transition-all bg-white/10 hover:bg-primary text-white border border-white/10 hover:border-primary flex items-center justify-center gap-2 cursor-pointer shadow-lg group/btn"
                                                 >
-                                                    <span>SIGN UP TO UNLOCK</span>
+                                                    <span>MEMBER SIGN IN</span>
                                                     <Lock className="h-4 w-4 text-primary group-hover/btn:text-white transition-colors" />
                                                 </Button>
                                             </div>
@@ -821,9 +713,9 @@ export default function MealPlansPage() {
                                                                 <CheckCircle2 className="h-3 w-3" />
                                                                 Recon Intel Active
                                                             </span>
-                                                            <span className="text-[10px] font-mono text-gray-500">{protocol.meals.length} Deployments</span>
+                                                            <span className="text-[10px] font-mono text-gray-500">{(meals?.[protocol.id] ?? []).length} Meals</span>
                                                         </div>
-                                                        {protocol.meals.map((meal, idx) => (
+                                                        {(meals?.[protocol.id] ?? []).map((meal, idx) => (
                                                             <div key={idx} className="bg-white/5 p-3 rounded-xl border border-white/5 group/meal hover:border-primary/30 transition-colors">
                                                                 <p className="text-[10px] font-black text-primary uppercase mb-1">Meal {idx + 1}</p>
                                                                 <p className="text-[11px] font-bold text-white italic leading-tight">{meal}</p>
@@ -987,6 +879,7 @@ export default function MealPlansPage() {
                             {/* Header glow */}
                             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent" />
                             <button
+                                aria-label="Close"
                                 onClick={() => setIsClearanceModalOpen(false)}
                                 className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                             >
@@ -998,33 +891,9 @@ export default function MealPlansPage() {
                                     <KeyRound className="h-6 w-6" />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Trainee Access Protocol</p>
-                                    <h3 className="text-xl sm:text-2xl font-black uppercase italic tracking-tight text-white">Client Clearance</h3>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Members only</p>
+                                    <h3 className="text-xl sm:text-2xl font-black uppercase italic tracking-tight text-white">Sign in</h3>
                                 </div>
-                            </div>
-
-                            {/* Tabs */}
-                            <div className="grid grid-cols-2 p-1 bg-black/60 rounded-2xl border border-white/10 mb-6">
-                                <button
-                                    type="button"
-                                    onClick={() => { setModalTab("verify"); setStatusMessage(null); }}
-                                    className={cn(
-                                        "py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer",
-                                        modalTab === "verify" ? "bg-primary text-white shadow-md" : "text-gray-400 hover:text-white"
-                                    )}
-                                >
-                                    Verify Email
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => { setModalTab("signup"); setStatusMessage(null); }}
-                                    className={cn(
-                                        "py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer",
-                                        modalTab === "signup" ? "bg-primary text-white shadow-md" : "text-gray-400 hover:text-white"
-                                    )}
-                                >
-                                    Quick Sign Up
-                                </button>
                             </div>
 
                             {statusMessage && (
@@ -1039,113 +908,64 @@ export default function MealPlansPage() {
                                 </div>
                             )}
 
-                            {modalTab === "verify" ? (
-                                <form onSubmit={handleVerifySubmit} className="space-y-4">
-                                    <p className="text-xs text-gray-400 font-bold leading-relaxed italic">
-                                        Already booked or enrolled? Enter the email associated with your intake session to unlock all protocols immediately.
-                                    </p>
-                                    <div>
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Registered Client Email</label>
-                                        <div className="relative">
-                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                                            <Input
-                                                type="email"
-                                                required
-                                                placeholder="e.g. samuel.adebayo@lagosops.ng"
-                                                value={verifyEmail}
-                                                onChange={(e) => setVerifyEmail(e.target.value)}
-                                                className="pl-12 h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white focus:border-primary"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <Button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-primary hover:bg-orange-600 text-white shadow-xl mt-4 cursor-pointer"
-                                    >
-                                        {isSubmitting ? "Verifying Telemetry..." : "Authorize & Unlock Protocols"}
-                                    </Button>
-
-                                    <div className="pt-4 border-t border-white/5 text-center">
-                                        <p className="text-xs text-gray-500 font-bold">
-                                            Need a 1-to-1 training deployment?{" "}
-                                            <Link
-                                                href="/booking"
-                                                onClick={() => setIsClearanceModalOpen(false)}
-                                                className="text-primary hover:underline font-black"
-                                            >
-                                                Book an Intake Session &rarr;
-                                            </Link>
-                                        </p>
-                                    </div>
-                                </form>
-                            ) : (
-                                <form onSubmit={handleSignupSubmit} className="space-y-4">
-                                    <p className="text-xs text-gray-400 font-bold leading-relaxed italic">
-                                        Sign up instantly as a trainee to gain complete dietary clearance and activate all Mission Parameters & Advanced Recon meal blueprints.
-                                    </p>
-                                    <div>
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Full Name</label>
-                                        <div className="relative">
-                                            <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                                            <Input
-                                                type="text"
-                                                required
-                                                placeholder="e.g. Alex Morgan"
-                                                value={signupName}
-                                                onChange={(e) => setSignupName(e.target.value)}
-                                                className="pl-12 h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white focus:border-primary"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Email Address</label>
-                                        <div className="relative">
-                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                                            <Input
-                                                type="email"
-                                                required
-                                                placeholder="alex.morgan@ops.com"
-                                                value={signupEmail}
-                                                onChange={(e) => setSignupEmail(e.target.value)}
-                                                className="pl-12 h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white focus:border-primary"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Primary Objective (Optional)</label>
+                            <form onSubmit={handleSignIn} className="space-y-4">
+                                <p className="text-xs text-gray-400 font-bold leading-relaxed">
+                                    Enter the email you booked with and the access code your coach gave you. Lost your code? Ask your coach for a new one.
+                                </p>
+                                <div>
+                                    <label htmlFor="member-email" className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Email</label>
+                                    <div className="relative">
+                                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                                         <Input
-                                            type="text"
-                                            placeholder="e.g. Lean hypertrophy, conditioning"
-                                            value={signupGoal}
-                                            onChange={(e) => setSignupGoal(e.target.value)}
-                                            className="h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white focus:border-primary"
+                                            id="member-email"
+                                            type="email"
+                                            required
+                                            autoComplete="email"
+                                            placeholder="you@example.com"
+                                            value={loginEmail}
+                                            onChange={(e) => setLoginEmail(e.target.value)}
+                                            className="pl-12 h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white focus:border-primary"
                                         />
                                     </div>
-
-                                    <Button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-primary hover:bg-orange-600 text-white shadow-xl mt-4 cursor-pointer"
-                                    >
-                                        {isSubmitting ? "Registering Trainee..." : "Sign Up & Unlock Clearance"}
-                                    </Button>
-
-                                    <div className="pt-4 border-t border-white/5 text-center">
-                                        <p className="text-xs text-gray-500 font-bold">
-                                            Or schedule a 1-to-1 deployment:{" "}
-                                            <Link
-                                                href="/booking"
-                                                onClick={() => setIsClearanceModalOpen(false)}
-                                                className="text-primary hover:underline font-black"
-                                            >
-                                                Select Command Tier &rarr;
-                                            </Link>
-                                        </p>
+                                </div>
+                                <div>
+                                    <label htmlFor="member-code" className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Access code</label>
+                                    <div className="relative">
+                                        <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                                        <Input
+                                            id="member-code"
+                                            required
+                                            autoComplete="one-time-code"
+                                            autoCapitalize="characters"
+                                            placeholder="ABCD-2345"
+                                            value={loginCode}
+                                            onChange={(e) => setLoginCode(e.target.value)}
+                                            className="pl-12 h-14 bg-black/50 border-white/10 rounded-2xl text-sm text-white font-mono tracking-widest uppercase focus:border-primary"
+                                        />
                                     </div>
-                                </form>
-                            )}
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-primary hover:bg-orange-600 text-white shadow-xl mt-4 cursor-pointer"
+                                >
+                                    {isSubmitting ? "Signing in..." : "Sign in"}
+                                </Button>
+
+                                <div className="pt-4 border-t border-white/5 text-center">
+                                    <p className="text-xs text-gray-500 font-bold">
+                                        Not a client yet?{" "}
+                                        <Link
+                                            href="/booking"
+                                            onClick={() => setIsClearanceModalOpen(false)}
+                                            className="text-primary hover:underline font-black"
+                                        >
+                                            Book a session &rarr;
+                                        </Link>
+                                    </p>
+                                </div>
+                            </form>
                         </motion.div>
                     </div>
                 )}

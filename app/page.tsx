@@ -72,6 +72,21 @@ export default function Home() {
 
         </section>
 
+        {/* T100 event */}
+        <section className="bg-black border-y border-[#FFC501]/30">
+          <Link href="/events/t100" className="group container-custom flex flex-col sm:flex-row items-center gap-6 sm:gap-10 py-10 md:py-12">
+            <Image src="/events/t100/mark.jpg" alt="" width={400} height={400} className="w-24 h-24 md:w-28 md:h-28 rounded-2xl shrink-0" />
+            <div className="flex-1 text-center sm:text-left">
+              <p className="text-xs font-black text-[#FFC501] tracking-[0.3em] uppercase mb-2">New event · 100 places</p>
+              <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-white leading-none mb-2">T100 with Izzy</h2>
+              <p className="text-gray-300 font-bold">Live kettlebell HIIT · Sat 16 Jan, 11am · The Box, Coventry · £15</p>
+            </div>
+            <span className="inline-flex items-center h-14 px-8 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-widest text-sm group-hover:bg-white transition-colors">
+              Buy tickets <ArrowRight className="ml-2 h-5 w-5" />
+            </span>
+          </Link>
+        </section>
+
         {/* Feature Grid - The "Why" */}
         <section className="py-20 md:py-32 bg-white text-black">
           <div className="container-custom">
