@@ -15,7 +15,9 @@ import {
     LogOut,
     RefreshCw,
     Shield,
-    ExternalLink
+    ExternalLink,
+    Ticket,
+    KeyRound
 } from "lucide-react";
 import { Booking, Payment, Inquiry, BookingStatus } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -25,11 +27,12 @@ import { AdminBookings } from "@/components/admin/AdminBookings";
 import { AdminPayments } from "@/components/admin/AdminPayments";
 import { AdminInquiries } from "@/components/admin/AdminInquiries";
 import { AdminSchedule } from "@/components/admin/AdminSchedule";
+import { AdminTickets, AdminMembers } from "@/components/admin/AdminEventsMembers";
 import { NewBookingModal } from "@/components/admin/NewBookingModal";
 import { RecordPaymentModal } from "@/components/admin/RecordPaymentModal";
 import { ClientDetailsModal } from "@/components/admin/ClientDetailsModal";
 
-type AdminTab = "overview" | "bookings" | "payments" | "inquiries" | "schedule";
+type AdminTab = "overview" | "bookings" | "payments" | "inquiries" | "schedule" | "tickets" | "members";
 
 export default function AdminPage() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -353,6 +356,8 @@ export default function AdminPage() {
         { id: "payments", label: "Payments Ledger", icon: CreditCard, badge: stats.totalTransactions },
         { id: "inquiries", label: "Website Leads", icon: MessageSquare, badge: stats.newInquiries || undefined },
         { id: "schedule", label: "Daily Schedule", icon: Clock },
+        { id: "tickets", label: "T100 Tickets", icon: Ticket },
+        { id: "members", label: "Meal Plan Members", icon: KeyRound },
     ];
 
     return (
@@ -516,6 +521,10 @@ export default function AdminPage() {
                                     onSave={(h) => setAvailableHours(h)}
                                 />
                             )}
+
+                            {activeTab === "tickets" && <AdminTickets />}
+
+                            {activeTab === "members" && <AdminMembers />}
                         </div>
                     </div>
                 </div>

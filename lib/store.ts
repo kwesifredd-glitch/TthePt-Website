@@ -50,6 +50,32 @@ export type Booking = {
     createdAt: string;
 };
 
+export type TicketOrder = {
+    id: string;
+    eventId: string;
+    name: string;
+    email: string;
+    quantity: number;
+    unitPrice: number;
+    total: number;
+    currency: string;
+    status: 'pending' | 'paid' | 'cancelled';
+    holdUntil?: string; // ISO time a pending order keeps its tickets until
+    sessionId?: string;
+    paidAt?: string;
+    createdAt: string;
+};
+
+// A client who may view the members' meal plans. The access code is stored only as a hash.
+export type Member = {
+    email: string;
+    name: string;
+    codeHash: string;
+    source: 'booking' | 'admin';
+    createdAt: string;
+    lastLoginAt?: string;
+};
+
 export type Payment = {
     id: string;
     bookingId?: string;
@@ -97,6 +123,8 @@ type DB = {
     bookings: Booking[];
     payments: Payment[];
     inquiries: Inquiry[];
+    ticketOrders: TicketOrder[];
+    members: Member[];
     settings: {
         availableHours: string[];
         gateway: GatewaySettings;
@@ -134,6 +162,8 @@ const defaultDB: DB = {
     bookings: [],
     payments: [],
     inquiries: [],
+    ticketOrders: [],
+    members: [],
     settings: {
         availableHours: ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
         gateway: defaultGatewaySettings
@@ -193,6 +223,8 @@ async function readDB(): Promise<DB> {
             bookings: normalizedBookings,
             payments: data.payments || [],
             inquiries: data.inquiries || [],
+            ticketOrders: data.ticketOrders || [],
+            members: data.members || [],
             settings: normalizedSettings,
             content: { ...defaultDB.content, ...data?.content }
         };
@@ -207,6 +239,25 @@ async function writeDB(db: DB): Promise<void> {
     }
     const safe = { ...db, settings: { ...db.settings, gateway } };
     await saveRaw(safe);
+}
+
+// Runs fn while holding a short Redis lock, so read-check-write steps (like selling the last
+// tickets) can't interleave across server instances. Without Redis it just runs fn.
+export async function withLock<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    if (!redis) return fn();
+    const key = `tthept:lock:${name}`;
+    const token = crypto.randomUUID();
+    for (let attempt = 0; attempt < 50; attempt++) {
+        if (await redis.set(key, token, { nx: true, px: 10_000 })) {
+            try {
+                return await fn();
+            } finally {
+                if ((await redis.get<string>(key)) === token) await redis.del(key);
+            }
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error(`Timed out waiting for lock ${name}`);
 }
 
 export const db = {
@@ -244,6 +295,64 @@ export const db = {
             return true;
         }
         return false;
+    },
+
+    // Ticket orders
+    getTicketOrders: async (): Promise<TicketOrder[]> => {
+        return (await readDB()).ticketOrders;
+    },
+
+    getTicketOrder: async (id: string): Promise<TicketOrder | undefined> => {
+        return (await readDB()).ticketOrders.find(o => o.id === id);
+    },
+
+    addTicketOrder: async (order: TicketOrder): Promise<TicketOrder> => {
+        const data = await readDB();
+        data.ticketOrders.unshift(order);
+        await writeDB(data);
+        return order;
+    },
+
+    updateTicketOrder: async (id: string, updates: Partial<TicketOrder>): Promise<TicketOrder | null> => {
+        const data = await readDB();
+        const index = data.ticketOrders.findIndex(o => o.id === id);
+        if (index === -1) return null;
+        data.ticketOrders[index] = { ...data.ticketOrders[index], ...updates };
+        await writeDB(data);
+        return data.ticketOrders[index];
+    },
+
+    // Members
+    getMembers: async (): Promise<Member[]> => {
+        return (await readDB()).members;
+    },
+
+    getMember: async (email: string): Promise<Member | undefined> => {
+        return (await readDB()).members.find(m => m.email === email.toLowerCase());
+    },
+
+    saveMember: async (member: Member): Promise<Member> => {
+        const data = await readDB();
+        data.members = [member, ...data.members.filter(m => m.email !== member.email)];
+        await writeDB(data);
+        return member;
+    },
+
+    updateMember: async (email: string, updates: Partial<Member>): Promise<void> => {
+        const data = await readDB();
+        const index = data.members.findIndex(m => m.email === email);
+        if (index === -1) return;
+        data.members[index] = { ...data.members[index], ...updates };
+        await writeDB(data);
+    },
+
+    deleteMember: async (email: string): Promise<boolean> => {
+        const data = await readDB();
+        const before = data.members.length;
+        data.members = data.members.filter(m => m.email !== email);
+        if (data.members.length === before) return false;
+        await writeDB(data);
+        return true;
     },
 
     // Payments

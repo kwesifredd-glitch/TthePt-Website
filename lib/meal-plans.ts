@@ -1,0 +1,60 @@
+// Members-only meal lists, keyed by plan id. Only served by /api/members/meal-plans to signed-in
+// members, so they never reach the public page or its JavaScript.
+export const MEAL_PLAN_MEALS: Record<string, string[]> = {
+    "protocol-1": [
+        "Scrambled eggs with veggies, 1 cup cooked rice, 1 apple",
+        "Grilled salmon (150g), Mixed greens",
+        "Chicken thighs (200g), Roasted sweet potato (1 cup), Broccoli",
+        "Beef mince with rice (100g beef, 1/2 cup rice), Carrots",
+        "Baked cod (150g), 1 cup potato mash, Green beans",
+        "1 cup almond milk, Handful of berries",
+    ],
+    "protocol-2": [
+        "Omelet with 3 eggs, spinach, tomatoes, onions, 1 cup cooked rice, 1 pear",
+        "Salmon (120g), Steamed asparagus and carrots",
+        "Chicken breast (200g), 1 cup mashed sweet potato, Mixed veggies",
+        "Beef mince (100g) with diced veggies, 1 small potato",
+        "Grilled white fish (150g), Brown rice (1 cup), Broccoli",
+        "1 cup almond milk, 1 handful of berries",
+    ],
+    "protocol-3": [
+        "Omelet (3 eggs + veggies), 1 cup rice, 1 orange",
+        "Chicken breast (150g), Sweet potato (1 cup), Mixed veggies",
+        "Lean beef (150-200g), Roasted vegetables, 1 cup rice",
+        "Tuna or sardines (1 can), 1 baked potato",
+        "Grilled lamb (150g), Sweet potato mash (1 cup), Steamed spinach",
+        "1 cup almond milk, 1 apple",
+    ],
+    "protocol-4": [
+        "Scrambled eggs (3 whole + 3 whites), 1 cup roasted sweet potato, 1 apple, 1 glass almond milk",
+        "Chicken breast (150g), 1/2 cup jasmine rice, Steamed broccoli",
+        "Lean beef stir-fry with mixed veggies, 1 cup brown rice",
+        "Tuna (1 can), 1 medium baked potato, 1 orange",
+        "Grilled lamb (150-200g), Roasted sweet potato (1 cup), Steamed green beans",
+        "White fish (cod or tilapia, 120g), Mixed vegetables, 1 glass almond milk",
+    ],
+    "adv-1": [
+        "Scrambled eggs (3 eggs) with spinach, 1 cup rice, 1 pear",
+        "Tuna (1 can), 1 medium potato, Mixed vegetables",
+        "Chicken breast (200g), Brown rice (1 cup), Broccoli",
+        "Beef stir-fry (150g), Steamed veg",
+        "Grilled fish (150g), Sweet potato (1 cup), Asparagus",
+        "1 cup almond milk, Small fruit salad",
+    ],
+    "adv-2": [
+        "Smoothie: almond milk + frozen berries + almond butter + 1 scoop protein (optional), 2 boiled eggs",
+        "Grilled chicken breast (150g), Brown rice (1 cup), Broccoli",
+        "Beef strips with onions & peppers, Roasted potato (1 medium)",
+        "Salmon (120g), Mixed veggies",
+        "Lamb steak (200g), Sweet potato fries (1 cup), Green salad",
+        "Almond milk (1 cup), Handful of fruit",
+    ],
+    "adv-3": [
+        "1 cup almond milk smoothie (protein, berries, nut butter), 2 boiled eggs, 1 small baked sweet potato",
+        "Chicken breast (150g), 1 cup cooked rice, Steamed spinach",
+        "Grilled lamb (150g), Roasted potato (1 medium), Salad",
+        "Tuna salad with olive oil, tomato, cucumber, 1 orange",
+        "Beef steak (200g), Steamed veggies, 1 cup rice",
+        "Almond milk (1 cup), Mixed fruit bowl (no banana)",
+    ],
+};

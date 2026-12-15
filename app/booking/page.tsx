@@ -57,6 +57,7 @@ export default function BookingPage() {
     const [pendingBookingId, setPendingBookingId] = useState<string | null>(null);
     const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
     const [returnedBooking, setReturnedBooking] = useState<BookingSummary | null>(null);
+    const [memberAccess, setMemberAccess] = useState<{ code: string | null } | null>(null);
     const hasStripeLink = Boolean(STRIPE_PAYMENT_LINKS[selectedPackage.name]);
     const paysOnline = embeddedPayments || hasStripeLink;
 
@@ -74,6 +75,7 @@ export default function BookingPage() {
                     const data = await res.json().catch(() => ({}));
                     if (!res.ok) throw new Error(data.error);
                     if (data.booking) setReturnedBooking(data.booking);
+                    if (data.hasMemberAccess) setMemberAccess({ code: data.accessCode });
                     setPaymentResult(data.status === "paid" ? "paid" : data.status === "complete" ? "processing" : "failed");
                 })
                 .catch(() => setPaymentResult("failed"));
@@ -135,11 +137,6 @@ export default function BookingPage() {
 
             if (res.ok) {
                 const { booking, clientSecret: secret } = await res.json();
-                if (typeof window !== "undefined") {
-                    localStorage.setItem("tthept_client_signed_up", "true");
-                    localStorage.setItem("tthept_client_email", formData.email);
-                    localStorage.setItem("tthept_client_name", formData.name);
-                }
                 // Pay on this page; the slot is held until the payment completes
                 if (secret) {
                     setPendingBookingId(booking.id);
@@ -643,6 +640,20 @@ export default function BookingPage() {
                                                     <p className="text-xs sm:text-sm font-bold text-gray-400 leading-relaxed italic">
                                                         {resultCopy.note}
                                                     </p>
+                                                    {paymentResult === "paid" && memberAccess && (
+                                                        <div className="mt-6 p-5 rounded-2xl border border-primary/30 bg-primary/10 text-left">
+                                                            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-2">Your meal plans</p>
+                                                            {memberAccess.code ? (
+                                                                <>
+                                                                    <p className="text-sm font-bold text-gray-300 mb-3">Sign in to Fuel &amp; Training with your email and this access code. Screenshot it or write it down: it won&apos;t be shown again.</p>
+                                                                    <p className="text-3xl font-black font-mono tracking-widest text-white select-all">{memberAccess.code}</p>
+                                                                </>
+                                                            ) : (
+                                                                <p className="text-sm font-bold text-gray-300">You already have a meal plan access code. Lost it? Ask your coach for a new one.</p>
+                                                            )}
+                                                            <Link href="/meal-plans" className="inline-block mt-3 text-xs font-black uppercase tracking-widest text-primary hover:underline">Go to meal plans &rarr;</Link>
+                                                        </div>
+                                                    )}
                                                     {paymentResult === "failed" && (
                                                         <Button
                                                             onClick={() => window.location.assign("/booking")}

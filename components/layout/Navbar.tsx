@@ -34,6 +34,7 @@ const Navbar = () => {
 
     const navLinks = [
         { name: "Home", href: "/" },
+        { name: "T100", href: "/events/t100" },
         { name: "The Method", href: "/about" },
         { name: "Fuel & Training", href: "/meal-plans" },
         { name: "Booking", href: "/booking" },

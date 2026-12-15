@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/store';
 import { confirmPaidSession, getStripe } from '@/lib/stripe';
+import { issueMemberCode } from '@/lib/members';
 
 // Called by the booking page when Stripe returns the client. Confirms the booking straight
 // away if the payment went through, so it doesn't have to wait for the webhook.
@@ -23,9 +24,17 @@ export async function GET(request: Request) {
         const bookingId = session.client_reference_id || session.metadata?.bookingId;
         const booking = bookingId ? await db.getBooking(bookingId) : undefined;
 
+        // A paying client gets a members' access code for the meal plans, shown once on this screen
+        let accessCode: string | null = null;
+        if (paid && booking && !(await db.getMember(booking.email))) {
+            accessCode = await issueMemberCode(booking.email, booking.name, 'booking');
+        }
+
         return NextResponse.json({
             status: paid ? 'paid' : session.status, // 'paid' | 'open' | 'expired' | 'complete' (paid later, e.g. bank transfer)
             booking: booking ? { date: booking.date, time: booking.time, package: booking.package } : null,
+            accessCode,
+            hasMemberAccess: Boolean(booking && (accessCode || await db.getMember(booking.email))),
         });
     } catch (error) {
         console.error('Could not check Stripe session:', error);
