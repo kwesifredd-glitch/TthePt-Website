@@ -104,10 +104,10 @@ export function HeroSlider({ children }: { children: ReactNode }) {
                     <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10 lg:gap-14 text-center md:text-left w-full">
                         <Link href={EVENT_HREF} className="shrink-0" aria-label="T100 by TthePT with Izzy">
                             <Image
-                                src="/events/t100/logo.jpg"
+                                src="/events/t100/logo.png"
                                 alt="T100 by TthePT with Izzy"
-                                width={594}
-                                height={900}
+                                width={502}
+                                height={807}
                                 priority
                                 className="w-32 sm:w-40 md:w-52 lg:w-64 h-auto"
                             />
