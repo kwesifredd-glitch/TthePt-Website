@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { db, Booking } from '@/lib/store';
-import type { TrainingPackage } from '@/lib/packages';
+import { PACKAGES, type TrainingPackage } from '@/lib/packages';
 import { stripeSecretKey } from '@/lib/stripe-keys';
 
 // How long a booking keeps its slot while the client pays. Stripe needs at least 30 minutes.
@@ -52,13 +52,29 @@ export async function createBookingCheckout(
     });
 }
 
+function paymentCoversBooking(session: Stripe.Checkout.Session, booking: Booking): boolean {
+    if (booking.paymentRef && booking.paymentRef === session.id) return true;
+    const price = booking.price ?? PACKAGES.find(p => p.name === booking.package)?.price;
+    if (price === undefined) return false;
+    return (session.currency || '').toLowerCase() === 'gbp'
+        && (session.amount_total ?? 0) >= Math.round(price * 100);
+}
+
 // Marks the session's booking confirmed and paid. Safe to call more than once for the same session.
 export async function confirmPaidSession(session: Stripe.Checkout.Session): Promise<Booking | null> {
     if (session.payment_status !== 'paid') return null;
 
     const bookingId = session.client_reference_id || session.metadata?.bookingId;
-    const booking = bookingId ? await db.getBooking(bookingId) : undefined;
-    if (booking?.paymentStatus === 'paid') return booking;
+    const found = bookingId ? await db.getBooking(bookingId) : undefined;
+    if (found?.paymentStatus === 'paid') return found;
+
+    // Only mark the booking paid if this payment is for it: the checkout we created for it,
+    // or (for Payment Links, where buyers can set client_reference_id) at least its full price.
+    // Otherwise a cheaper link could be pointed at a pricier booking.
+    const booking = found && paymentCoversBooking(session, found) ? found : undefined;
+    if (found && !booking) {
+        console.warn(`Stripe session ${session.id} paid ${session.amount_total} ${session.currency} but doesn't cover booking ${found.id}; recorded, booking left unpaid`);
+    }
 
     const payments = await db.getPayments();
     const alreadyRecorded = payments.some(p => p.referenceId === session.id);

@@ -26,7 +26,8 @@ export async function GET(request: Request) {
 
         // A paying client gets a members' access code for the meal plans, shown once on this screen
         let accessCode: string | null = null;
-        if (paid && booking && !(await db.getMember(booking.email))) {
+        // Only once the booking itself is marked paid, so a payment for something else can't unlock it
+        if (paid && booking?.paymentStatus === 'paid' && !(await db.getMember(booking.email))) {
             accessCode = await issueMemberCode(booking.email, booking.name, 'booking');
         }
 
