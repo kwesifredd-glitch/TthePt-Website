@@ -14,9 +14,13 @@ import {
   Zap
 } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
-// Photos from @_tthept__ on Instagram
-const galleryItems = [
+type VaultItem = { src: string; title: string; category: string; alt: string; href?: string };
+type InstagramPost = { id: string; image: string; link: string; caption: string; isVideo: boolean; postedAt: string };
+
+// Built-in photos from @_tthept__, shown until (or whenever) the live Instagram feed isn't available
+const galleryItems: VaultItem[] = [
   { src: '/instagram/rugby-half.jpg', title: 'Rugby Half Marathon', category: 'Race Day', alt: 'Terrence with his medal after the Rugby Half Marathon' },
   { src: '/instagram/coventry-10k.jpg', title: 'Coventry 10K', category: 'Race Day', alt: 'Terrence holding his medal after the Coventry 10K' },
   { src: '/instagram/marathon-finish.jpg', title: 'Medal Earned', category: 'Endurance', alt: 'Terrence after a race with his finisher medal' },
@@ -24,7 +28,46 @@ const galleryItems = [
   { src: '/instagram/class-packed.jpg', title: 'Foundry Gym, Coventry', category: 'Tuesday Class', alt: 'The Welcome to Foundry Gym Coventry wall where Terrence runs his Tuesday class' },
 ];
 
+// First line of the caption, without hashtags or mentions, short enough for a card title
+function captionTitle(caption: string): string {
+  const line = caption.split("\n").map(l => l.replace(/[#@][\w.]+/g, "").trim()).find(Boolean) || "";
+  return line.length > 42 ? `${line.slice(0, 40).trimEnd()}…` : line || "On Instagram";
+}
+
+function toVaultItem(post: InstagramPost): VaultItem {
+  const date = post.postedAt ? new Date(post.postedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  return {
+    src: post.image,
+    title: captionTitle(post.caption),
+    category: [post.isVideo ? "Reel" : "Post", date].filter(Boolean).join(" · "),
+    alt: post.caption ? post.caption.slice(0, 140) : "Instagram post by @_tthept__",
+    href: post.link,
+  };
+}
+
+// Opens the post on Instagram when a card shows a live post
+function VaultLink({ item }: { item: VaultItem }) {
+  if (!item.href) return null;
+  return (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 rounded-[2rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary" aria-label={`View on Instagram: ${item.title}`} />
+  );
+}
+
 export default function Home() {
+  // Newest Instagram posts replace the built-in photos once they load
+  const [vault, setVault] = useState<VaultItem[]>(galleryItems);
+
+  useEffect(() => {
+    fetch("/api/instagram")
+      .then(r => (r.ok ? r.json() : { posts: [] }))
+      .then(({ posts }: { posts?: InstagramPost[] }) => {
+        if (!posts?.length) return;
+        const live = posts.slice(0, 5).map(toVaultItem);
+        setVault([...live, ...galleryItems.slice(live.length)]);
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen bg-black overflow-x-hidden selection:bg-primary selection:text-white">
       <Navbar />
@@ -157,31 +200,34 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 min-h-[600px] md:h-[750px]">
               {/* Item 1 - Tall */}
               <AnimatedSection direction="left" className="md:col-span-4 h-[350px] md:h-auto relative group overflow-hidden rounded-[2rem] border border-white/10">
-                <Image src={galleryItems[0].src} alt={galleryItems[0].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                <Image src={vault[0].src} alt={vault[0].alt} fill unoptimized={vault[0].src.startsWith("http")} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                <VaultLink item={vault[0]} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90"></div>
                 <div className="absolute bottom-6 left-6 right-6">
-                  <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{galleryItems[0].category}</p>
-                  <h4 className="text-xl md:text-2xl font-black italic uppercase text-white tracking-tighter">{galleryItems[0].title}</h4>
+                  <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{vault[0].category}</p>
+                  <h4 className="text-xl md:text-2xl font-black italic uppercase text-white tracking-tighter">{vault[0].title}</h4>
                 </div>
               </AnimatedSection>
 
               {/* Middle Column */}
               <div className="md:col-span-5 grid grid-cols-1 gap-6 md:grid-rows-2">
                 <AnimatedSection direction="up" className="h-[280px] md:h-auto relative group overflow-hidden rounded-[2rem] border border-white/10">
-                  <Image src={galleryItems[1].src} alt={galleryItems[1].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <Image src={vault[1].src} alt={vault[1].alt} fill unoptimized={vault[1].src.startsWith("http")} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <VaultLink item={vault[1]} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90"></div>
                   <div className="absolute bottom-6 left-6 right-6">
-                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{galleryItems[1].category}</p>
-                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{galleryItems[1].title}</h4>
+                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{vault[1].category}</p>
+                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{vault[1].title}</h4>
                   </div>
                 </AnimatedSection>
 
                 <AnimatedSection direction="up" delay={0.1} className="h-[280px] md:h-auto relative group overflow-hidden rounded-[2rem] border border-white/10">
-                  <Image src={galleryItems[3].src} alt={galleryItems[3].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <Image src={vault[3].src} alt={vault[3].alt} fill unoptimized={vault[3].src.startsWith("http")} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <VaultLink item={vault[3]} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-90"></div>
                   <div className="absolute bottom-6 left-6 right-6">
-                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{galleryItems[3].category}</p>
-                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{galleryItems[3].title}</h4>
+                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{vault[3].category}</p>
+                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{vault[3].title}</h4>
                   </div>
                 </AnimatedSection>
               </div>
@@ -189,20 +235,22 @@ export default function Home() {
               {/* Right Column */}
               <div className="md:col-span-3 grid grid-cols-1 gap-6 md:grid-rows-3">
                 <AnimatedSection direction="right" className="h-[300px] md:h-auto md:row-span-2 relative group overflow-hidden rounded-[2rem] border border-white/10">
-                  <Image src={galleryItems[2].src} alt={galleryItems[2].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <Image src={vault[2].src} alt={vault[2].alt} fill unoptimized={vault[2].src.startsWith("http")} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <VaultLink item={vault[2]} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90"></div>
                   <div className="absolute bottom-6 left-6 right-6">
-                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{galleryItems[2].category}</p>
-                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{galleryItems[2].title}</h4>
+                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{vault[2].category}</p>
+                    <h4 className="text-xl font-black italic uppercase text-white tracking-tighter">{vault[2].title}</h4>
                   </div>
                 </AnimatedSection>
 
                 <AnimatedSection direction="right" delay={0.15} className="h-[220px] md:h-auto relative group overflow-hidden rounded-[2rem] border border-white/10">
-                  <Image src={galleryItems[4].src} alt={galleryItems[4].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <Image src={vault[4].src} alt={vault[4].alt} fill unoptimized={vault[4].src.startsWith("http")} className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <VaultLink item={vault[4]} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90"></div>
                   <div className="absolute bottom-5 left-5 right-5">
-                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{galleryItems[4].category}</p>
-                    <h4 className="text-sm font-black italic uppercase text-white tracking-tighter">{galleryItems[4].title}</h4>
+                    <p className="text-[10px] font-black text-primary tracking-[0.3em] mb-1 uppercase">{vault[4].category}</p>
+                    <h4 className="text-sm font-black italic uppercase text-white tracking-tighter">{vault[4].title}</h4>
                   </div>
                 </AnimatedSection>
               </div>
