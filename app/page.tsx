@@ -75,7 +75,8 @@ export default function Home() {
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative min-h-[95vh] pt-20 flex items-center bg-black overflow-hidden">
-          <HeroSlider>
+          <HeroSlider />
+
           <div className="container-custom relative z-10 py-12 md:py-24 pl-4 sm:pl-6 lg:pl-8 -ml-2 sm:-ml-4 lg:-ml-8 xl:-ml-12">
             <StaggerContainer className="max-w-3xl space-y-6 md:space-y-8">
               <StaggerItem direction="down">
@@ -111,22 +112,7 @@ export default function Home() {
               </StaggerItem>
             </StaggerContainer>
           </div>
-          </HeroSlider>
-        </section>
 
-        {/* T100 event */}
-        <section className="bg-black border-y border-[#FFC501]/30">
-          <Link href="/events/t100" className="group container-custom flex flex-col sm:flex-row items-center gap-6 sm:gap-10 py-10 md:py-12">
-            <Image src="/events/t100/mark.jpg" alt="" width={400} height={400} className="w-24 h-24 md:w-28 md:h-28 rounded-2xl shrink-0" />
-            <div className="flex-1 text-center sm:text-left">
-              <p className="text-xs font-black text-[#FFC501] tracking-[0.3em] uppercase mb-2">New event · 100 places</p>
-              <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-white leading-none mb-2">T100 with Izzy</h2>
-              <p className="text-gray-300 font-bold">Live kettlebell HIIT · Sat 16 Jan, 11am · The Box, Coventry · £15</p>
-            </div>
-            <span className="inline-flex items-center h-14 px-8 rounded-full bg-[#FFC501] text-black font-black uppercase tracking-widest text-sm group-hover:bg-white transition-colors">
-              Buy tickets <ArrowRight className="ml-2 h-5 w-5" />
-            </span>
-          </Link>
         </section>
 
         {/* Feature Grid - The "Why" */}

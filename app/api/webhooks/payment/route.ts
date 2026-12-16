@@ -3,28 +3,21 @@ import crypto from 'crypto';
 import Stripe from 'stripe';
 import { db, Booking, Payment, PaymentPlatform } from '@/lib/store';
 import { confirmPaidSession, releaseExpiredSession } from '@/lib/stripe';
-import { confirmPaidTicketSession, releaseTicketOrder } from '@/lib/tickets';
 
-// Signed Stripe events: confirm paid checkouts, release the slot or tickets of expired ones, ignore the rest
+// Signed Stripe events: confirm paid checkouts, release the slot of expired ones, ignore the rest
 async function handleStripeEvent(event: Stripe.Event) {
     switch (event.type) {
         case 'checkout.session.completed':
         case 'checkout.session.async_payment_succeeded': {
             const session = event.data.object;
-            if (session.metadata?.kind === 'ticket') {
-                const order = await confirmPaidTicketSession(session);
-                return NextResponse.json({ received: true, ticketOrderId: order?.id ?? null });
-            }
+            // Event tickets are switched off; leave any stray ticket checkout alone
+            if (session.metadata?.kind === 'ticket') return NextResponse.json({ received: true, ignored: 'ticket' });
             const booking = await confirmPaidSession(session);
             return NextResponse.json({ received: true, bookingId: booking?.id ?? null });
         }
         case 'checkout.session.expired': {
             const session = event.data.object;
-            if (session.metadata?.kind === 'ticket') {
-                if (session.metadata.orderId) await releaseTicketOrder(session.metadata.orderId);
-            } else {
-                await releaseExpiredSession(session);
-            }
+            if (session.metadata?.kind !== 'ticket') await releaseExpiredSession(session);
             return NextResponse.json({ received: true });
         }
         default:
